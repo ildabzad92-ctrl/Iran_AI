@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iran AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f1f5ff;font-family:Tahoma,Arial,sans-serif}
+.app{display:flex;height:100vh}
+aside{width:260px;background:#101827;padding:20px;border-left:1px solid #273449}
+.logo{font-size:27px;font-weight:bold;color:#78b7ff;margin-bottom:35px}
+.new{width:100%;padding:14px;background:#1c2a40;color:white;border:1px solid #34445e;border-radius:12px;cursor:pointer}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:20px;border-bottom:1px solid #273449;font-size:18px}
+.chat{flex:1;overflow:auto;padding:25px;max-width:900px;width:100%;margin:auto}
+.welcome{text-align:center;margin-top:100px}
+.welcome h1{font-size:34px}
+.welcome p{color:#93a4bd;line-height:2}
+.messages{display:flex;flex-direction:column;gap:20px}
+.message{padding:15px 18px;border-radius:15px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.user{background:#1b2c47;align-self:flex-start}
+.ai{background:#151f30;align-self:flex-end}
+.bottom{padding:20px;max-width:900px;width:100%;margin:auto}
+.composer{display:flex;gap:10px;background:#151f30;border:1px solid #34445e;border-radius:17px;padding:10px}
+textarea{flex:1;background:transparent;color:white;border:0;outline:0;resize:none;padding:10px;font:inherit;min-height:40px}
+button.send{background:#4b91ee;color:white;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+button:disabled{opacity:.5}
+small{display:block;text-align:center;color:#70819a;margin-top:12px}
+@media(max-width:650px){aside{display:none}.welcome{margin-top:60px}.welcome h1{font-size:27px}.chat{padding:15px}.bottom{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo">✦ iran AI</div>
+<button class="new" onclick="newChat()">＋ گفتگوی جدید</button>
+<p style="color:#8293aa;margin-top:35px">دستیار هوشمند شما</p>
+</aside>
+<main>
+<header>گفتگوی هوشمند</header>
+<section class="chat" id="chat">
+<div class="welcome" id="welcome">
+<h1>سلام! من iran AI هستم ✦</h1>
+<p>چه چیزی در ذهنته؟ بپرس تا با هم بررسی کنیم.</p>
+</div>
+<div class="messages" id="messages"></div>
+</section>
+<div class="bottom">
+<div class="composer">
+<textarea id="input" placeholder="پیامت رو بنویس..." rows="1"></textarea>
+<button class="send" id="send" onclick="sendMessage()">➤</button>
+</div>
+<small>iran AI ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کنید.</small>
+</div>
+</main>
+</div>
+
+<script>
+let historyMessages=[];
+const input=document.getElementById("input");
+const messages=document.getElementById("messages");
+const chat=document.getElementById("chat");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function newChat(){
+ historyMessages=[];
+ messages.innerHTML="";
+ document.getElementById("welcome").style.display="block";
+}
+
+async function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ input.value="";
+ document.getElementById("welcome").style.display="none";
+ addMessage(text,"user");
+ historyMessages.push({role:"user",content:text});
+
+ const btn=document.getElementById("send");
+ btn.disabled=true;
+
+ const loading=document.createElement("div");
+ loading.className="message ai";
+ loading.textContent="iran AI در حال فکر کردن است...";
+ messages.appendChild(loading);
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:historyMessages})
+  });
+
+  const data=await response.json();
+  loading.remove();
+
+  if(!response.ok)throw new Error(data.error||"خطا در دریافت پاسخ");
+
+  addMessage(data.answer,"ai");
+  historyMessages.push({role:"assistant",content:data.answer});
+
+ }catch(error){
+  loading.remove();
+  addMessage("⚠️ "+error.message,"ai");
+  historyMessages.pop();
+ }finally{
+  btn.disabled=false;
+  input.focus();
+ }
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+</script>
+</body>
+  </html>
+  
