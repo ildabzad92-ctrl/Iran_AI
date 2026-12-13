@@ -1,0 +1,13 @@
+
+{
+  "name": "iran-ai",
+  "version": "1.0.0",
+  "description": "iran AI chatbot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
